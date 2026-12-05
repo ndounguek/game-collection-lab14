@@ -50,9 +50,17 @@ pub fn contains(values: &[u32], target: u32) -> bool {
     contains(&values[1..], target)
 }
 
-// TODO: recursive. True if no value appears twice in `values`. Use `contains`.
-pub fn all_distinct(_values: &[u32]) -> bool {
-    todo!("Implement all_distinct")
+// Returns true if no value appears twice in `values`.
+// Recursive: a list of zero or one items has no repeats; otherwise the first
+// item must not appear in the rest, and the rest must have no repeats.
+pub fn all_distinct(values: &[u32]) -> bool {
+    if values.len() <= 1 {
+        return true;
+    }
+    if contains(&values[1..], values[0]) {
+        return false;
+    }
+    all_distinct(&values[1..])
 }
 
 // Returns the three exits of `room`, read from the CAVE table.
