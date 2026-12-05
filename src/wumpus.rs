@@ -38,8 +38,17 @@ const CAVE: [[u32; 3]; 20] = [
 ];
 
 // TODO: recursive. True if `target` appears in `values`.
-pub fn contains(_values: &[u32], _target: u32) -> bool {
-    todo!("Implement contains")
+pub fn contains(values: &[u32], target: u32) -> bool {
+    if values.is_empty() {
+        return false;
+    }
+    if values[0] == target {
+        return true;
+    }
+    contains(&values[1..], target)
+    // 1. if the list is empty -> return false
+    // 2. if the first item == target -> return true
+    // 3. otherwise -> return contains(the rest of the list, target)
 }
 
 // TODO: recursive. True if no value appears twice in `values`. Use `contains`.
@@ -88,7 +97,13 @@ pub fn place_hazards() -> (u32, u32, u32, u32) {
         let pit = rng.random_range(1..=8);
         let bats = rng.random_range(1..=8);
         let wumpus = rng.random_range(1..=8);
-        if player != pit && player != bats && player != wumpus && pit != bats && pit != wumpus && bats != wumpus {
+        if player != pit
+            && player != bats
+            && player != wumpus
+            && pit != bats
+            && pit != wumpus
+            && bats != wumpus
+        {
             return (player, pit, bats, wumpus);
         }
     }
@@ -200,7 +215,10 @@ mod tests {
     fn cave_is_symmetric() {
         for a in 1..=ROOM_COUNT {
             for b in exits_of(a) {
-                assert!(exits_of(b).contains(&a), "room {b} does not lead back to room {a}");
+                assert!(
+                    exits_of(b).contains(&a),
+                    "room {b} does not lead back to room {a}"
+                );
             }
         }
     }
