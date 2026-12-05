@@ -101,26 +101,29 @@ pub fn print_warnings(room: u32, pits: &[u32], bats: &[u32], wumpus: u32) {
         println!("You smell a Wumpus.");
     }
 }
-/// Returns (player, pit, bats, wumpus), all in different rooms.
-pub fn place_hazards() -> (u32, u32, u32, u32) {
+// Chooses six different rooms from 1 to ROOM_COUNT: the player, two pits,
+// two bat rooms, and the Wumpus. All six are picked first, then checked
+// together with all_distinct; if any room repeats, it picks again.
+// Returns (player, pits, bats, wumpus).
+pub fn place_hazards() -> (u32, [u32; 2], [u32; 2], u32) {
     let mut rng = rand::rng();
     loop {
-        let player = rng.random_range(1..=8);
-        let pit = rng.random_range(1..=8);
-        let bats = rng.random_range(1..=8);
-        let wumpus = rng.random_range(1..=8);
-        if player != pit
-            && player != bats
-            && player != wumpus
-            && pit != bats
-            && pit != wumpus
-            && bats != wumpus
-        {
-            return (player, pit, bats, wumpus);
+        let player = rng.random_range(1..=ROOM_COUNT);
+        let pits = [
+            rng.random_range(1..=ROOM_COUNT),
+            rng.random_range(1..=ROOM_COUNT),
+        ];
+        let bats = [
+            rng.random_range(1..=ROOM_COUNT),
+            rng.random_range(1..=ROOM_COUNT),
+        ];
+        let wumpus = rng.random_range(1..=ROOM_COUNT);
+        let rooms = [player, pits[0], pits[1], bats[0], bats[1], wumpus];
+        if all_distinct(&rooms) {
+            return (player, pits, bats, wumpus);
         }
     }
 }
-
 pub fn shoot(target: u32, wumpus: u32) -> bool {
     target == wumpus
 }
@@ -155,24 +158,24 @@ fn read_exit(room: u32, prompt: &str) -> u32 {
 }
 
 pub fn play() {
-    let (mut player, pit, bats, mut wumpus) = place_hazards();
+    let (mut player, pits, bats, mut wumpus) = place_hazards();
     let mut arrows = 3;
     println!("You enter the cave with {arrows} arrows.");
     loop {
         println!();
         let [a, b, c] = exits(player);
         println!("You are in room {player}. Exits: {a}, {b}, {c}.");
-        print_warnings(player, &[pit], &[bats], wumpus);
+        print_warnings(player, &pits, &bats, wumpus);
         print!("Move or shoot (m/s)? ");
         io::stdout().flush().expect("failed to flush output");
         let action = read_line_trimmed().to_ascii_lowercase();
         if action == "m" {
             player = read_exit(player, "Move to room: ");
-            if player == bats {
+            if contains(&bats, player) {
                 println!("Bats carry you away!");
                 player = bat_destination();
             }
-            if player == pit {
+            if contains(&pits, player) {
                 println!("You fell into a pit. You lose.");
                 return;
             }
@@ -239,12 +242,14 @@ mod tests {
     #[test]
     fn hazards_are_distinct() {
         for _ in 0..200 {
-            let (player, pit, bats, wumpus) = place_hazards();
-            assert!(player != pit && player != bats && player != wumpus);
-            assert!(pit != bats && pit != wumpus && bats != wumpus);
+            let (player, pits, bats, wumpus) = place_hazards();
+            let rooms = [player, pits[0], pits[1], bats[0], bats[1], wumpus];
+            assert!(all_distinct(&rooms));
+            for room in rooms {
+                assert!(room >= 1 && room <= ROOM_COUNT);
+            }
         }
     }
-
     // TODO: at least three tests of your own:
     //   one for `contains` (include the empty list),
     //   one for `all_distinct` (a list with a repeat and a list without),
