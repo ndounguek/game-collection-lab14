@@ -250,8 +250,25 @@ mod tests {
             }
         }
     }
-    // TODO: at least three tests of your own:
-    //   one for `contains` (include the empty list),
-    //   one for `all_distinct` (a list with a repeat and a list without),
-    //   one for `exits` on a known room.
+    #[test]
+    fn contains_handles_empty_end_and_missing() {
+        assert!(!contains(&[], 3));
+        assert!(contains(&[7, 12, 3], 3));
+        assert!(!contains(&[7, 12, 3], 5));
+    }
+
+    #[test]
+    fn all_distinct_detects_repeats() {
+        assert!(all_distinct(&[]));
+        assert!(all_distinct(&[4]));
+        assert!(all_distinct(&[1, 2, 3]));
+        assert!(!all_distinct(&[4, 9, 4]));
+        assert!(!all_distinct(&[1, 2, 3, 4, 5, 1]));
+    }
+
+    #[test]
+    fn exits_of_known_rooms() {
+        assert_eq!(exits(1), [2, 5, 8]);
+        assert_eq!(exits(20), [13, 16, 19]);
+    }
 }
