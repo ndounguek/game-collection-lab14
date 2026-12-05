@@ -60,10 +60,10 @@ pub fn all_distinct(_values: &[u32]) -> bool {
 pub fn exits(room: u32) -> [u32; 3] {
     CAVE[(room - 1) as usize]
 }
-
+// Returns true if `target` is one of the three exits of `room`.
+// Uses `contains` on the exits from the CAVE table.
 pub fn is_exit(room: u32, target: u32) -> bool {
-    let [a, b, c] = exits(room);
-    target == a || target == b || target == c
+    contains(&exits(room), target)
 }
 
 pub fn print_warnings(room: u32, pit: u32, bats: u32, wumpus: u32) {
