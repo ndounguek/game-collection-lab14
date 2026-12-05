@@ -127,9 +127,9 @@ pub fn place_hazards() -> (u32, [u32; 2], [u32; 2], u32) {
 pub fn shoot(target: u32, wumpus: u32) -> bool {
     target == wumpus
 }
-
+// Returns a random room from 1 to ROOM_COUNT, where the bats drop the player.
 pub fn bat_destination() -> u32 {
-    rand::rng().random_range(1..=8)
+    rand::rng().random_range(1..=ROOM_COUNT)
 }
 
 /// With probability 3/4 the Wumpus moves to a random exit; otherwise it stays.
@@ -149,7 +149,7 @@ pub fn wake_wumpus(wumpus: u32) -> u32 {
 
 fn read_exit(room: u32, prompt: &str) -> u32 {
     loop {
-        let target = read_int(prompt, 1, 8);
+        let target = read_int(prompt, 1, ROOM_COUNT);
         if is_exit(room, target) {
             return target;
         }
@@ -159,7 +159,7 @@ fn read_exit(room: u32, prompt: &str) -> u32 {
 
 pub fn play() {
     let (mut player, pits, bats, mut wumpus) = place_hazards();
-    let mut arrows = 3;
+    let mut arrows = ARROWS;
     println!("You enter the cave with {arrows} arrows.");
     loop {
         println!();
